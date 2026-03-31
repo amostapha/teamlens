@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamLens · Circular Industry</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#14140D;--ink2:#48483a;--ink3:#8c8c7a;
+  --bg:#F8F8F4;--bg2:#F0F0E8;--bg3:#E4E4DA;
+  --green:#0F6E56;--green2:#1D9E75;--green3:#E1F5EE;
+  --green4:#9FE1CB;--green5:#085041;
+  --amber:#A0620A;--amber2:#FEF3E2;--amber3:#F6C860;
+  --border:rgba(20,20,13,0.09);--border2:rgba(20,20,13,0.16);
+  --white:#FFFFFF;--red:#B83232;
+  --r-md:10px;--r-lg:14px;--r-xl:18px;
+}
+html,body{width:100%;min-height:100vh;background:var(--bg);font-family:'Instrument Sans',sans-serif;color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.shell{max-width:800px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* HEADER */
+.site-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:3rem}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.brand-by{font-size:11px;color:var(--ink3)}
+.brand-ci{font-size:11px;color:var(--green2);font-weight:500}
+.mgr-link{font-size:12px;color:var(--ink3);cursor:pointer;padding:6px 14px;border:1px solid var(--border);border-radius:99px;transition:all .15s;font-family:'Instrument Sans',sans-serif}
+.mgr-link:hover{border-color:var(--border2);color:var(--ink)}
+
+/* VIEWS */
+.view{display:none}.view.active{display:block}
+
+/* PICK */
+.pick-intro{margin-bottom:2rem}
+.pick-intro h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;line-height:1.15;margin-bottom:.4rem}
+.pick-intro p{font-size:13px;color:var(--ink3);line-height:1.6;max-width:480px}
+.pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick-btn{padding:1.4rem 1.2rem;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--white);cursor:pointer;text-align:left;transition:all .15s;position:relative;overflow:hidden}
+.pick-btn:hover{border-color:var(--green2);transform:translateY(-1px)}
+.pb-name{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;color:var(--ink);margin-bottom:.3rem}
+.pb-status{font-size:11px;color:var(--ink3)}
+.pick-btn.done{border-color:var(--green4)}
+.pick-btn.done .pb-status{color:var(--green2);font-weight:500}
+.pick-btn.done::after{content:'';position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 26px 26px 0;border-color:transparent var(--green3) transparent transparent}
+
+/* FORM */
+.form-top{display:flex;align-items:center;gap:14px;margin-bottom:2.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.form-av{width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--white);font-family:'Syne',sans-serif;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.form-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.form-hint{font-size:12px;color:var(--ink3);margin-top:2px}
+.back-btn{margin-left:auto;padding:7px 14px;border:1px solid var(--border);border-radius:99px;background:transparent;font-size:12px;color:var(--ink3);cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.back-btn:hover{color:var(--ink);border-color:var(--border2)}
+
+.fsection{margin-bottom:2rem}
+.fsection-head{font-family:'Syne',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.fsection-hint{font-size:10px;color:var(--ink3);font-family:'Instrument Sans',sans-serif;text-transform:none;letter-spacing:0;font-weight:400}
+
+/* SKILL ROWS */
+.skill-row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.skill-row:last-child{border-bottom:none}
+.sname{font-size:13px;color:var(--ink)}
+.level-dots{display:flex;gap:4px}
+.ldot{width:30px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;font-size:10px;font-weight:600;color:var(--ink3);display:flex;align-items:center;justify-content:center;transition:all .12s;font-family:'Syne',sans-serif}
+.ldot:hover{border-color:var(--green2);color:var(--green2)}
+.ldot.on.l1{background:#E1F5EE;border-color:#9FE1CB;color:#085041}
+.ldot.on.l2{background:#9FE1CB;border-color:#5DCAA5;color:#04342C}
+.ldot.on.l3{background:#1D9E75;border-color:#0F6E56;color:#fff}
+.ldot.on.l4{background:#0F6E56;border-color:#085041;color:#fff}
+.exp-toggle{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.exp-btn{padding:4px 9px;font-size:10px;font-weight:500;cursor:pointer;border:none;background:var(--bg2);color:var(--ink3);font-family:'Instrument Sans',sans-serif;transition:all .12s;white-space:nowrap}
+.exp-btn:hover{background:var(--bg3)}
+.exp-btn.on-cur{background:var(--green3);color:var(--green5)}
+.exp-btn.on-past{background:var(--amber2);color:var(--amber)}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:17px;padding:2px 4px;line-height:1;transition:color .12s}
+.del-btn:hover{color:var(--red)}
+
+.no-skills{font-size:13px;color:var(--ink3);padding:.75rem 0;font-style:italic}
+.add-row{display:flex;gap:8px;margin-top:12px}
+.add-input{flex:1;padding:9px 12px;border:1px dashed var(--border2);border-radius:var(--r-md);background:transparent;font-size:13px;color:var(--ink);font-family:'Instrument Sans',sans-serif}
+.add-input:focus{outline:none;border-color:var(--green2);border-style:solid;background:var(--white)}
+.add-btn{padding:9px 16px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--white);font-size:13px;color:var(--ink);cursor:pointer;font-family:'Instrument Sans',sans-serif;white-space:nowrap;transition:all .15s}
+.add-btn:hover{border-color:var(--green2);color:var(--green)}
+
+/* TEXT FIELDS */
+.field{margin-bottom:1.2rem}.field:last-child{margin-bottom:0}
+.flabel{font-size:12px;color:var(--ink2);margin-bottom:5px;display:block;font-weight:500}
+.flabel span{font-size:11px;color:var(--ink3);font-weight:400;margin-left:4px}
+.ftext{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--white);font-size:13px;color:var(--ink);font-family:'Instrument Sans',sans-serif;resize:vertical;min-height:76px;line-height:1.6;transition:border-color .15s}
+.ftext:focus{outline:none;border-color:var(--green2)}
+
+/* SUBMIT */
+.submit-area{padding-top:1.5rem;border-top:1px solid var(--border);margin-top:2rem}
+.status-msg{padding:10px 14px;border-radius:var(--r-md);font-size:13px;margin-bottom:1rem;display:none}
+.status-msg.ok{background:var(--green3);color:var(--green5);border:1px solid #9FE1CB;display:block}
+.status-msg.err{background:#fef2f2;color:var(--red);border:1px solid #f9a8a8;display:block}
+.status-msg.loading{background:var(--bg2);color:var(--ink3);display:block}
+.submit-btn{width:100%;padding:13px;background:var(--ink);color:var(--white);border:none;border-radius:var(--r-md);font-family:'Syne',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.submit-btn:hover{opacity:.82}
+.submit-btn:disabled{opacity:.35;cursor:default}
+
+/* THANKS */
+.thanks-wrap{text-align:center;padding:5rem 2rem}
+.thanks-check{width:56px;height:56px;border-radius:50%;background:var(--green3);border:2px solid var(--green4);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:22px;color:var(--green5)}
+.thanks-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:.5rem}
+.thanks-sub{font-size:13px;color:var(--ink3);margin-bottom:2rem;line-height:1.6;max-width:360px;margin-left:auto;margin-right:auto}
+.thanks-back{padding:10px 24px;border:1px solid var(--border);border-radius:99px;background:transparent;font-size:13px;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--ink2);transition:all .15s}
+.thanks-back:hover{border-color:var(--border2);color:var(--ink)}
+
+/* LOGIN */
+.login-outer{max-width:380px;margin:3rem auto}
+.login-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem}
+.login-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--green2);font-weight:600;margin-bottom:.5rem;font-family:'Syne',sans-serif}
+.login-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:.4rem}
+.login-sub{font-size:12px;color:var(--ink3);margin-bottom:1.5rem;line-height:1.6}
+.login-input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-md);font-size:14px;font-family:'Instrument Sans',sans-serif;color:var(--ink);background:var(--bg2);margin-bottom:10px;transition:border-color .15s}
+.login-input:focus{outline:none;border-color:var(--green2);background:var(--white)}
+.login-btn{width:100%;padding:11px;background:var(--ink);color:var(--white);border:none;border-radius:var(--r-md);font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.login-btn:hover{opacity:.82}
+.login-err{font-size:12px;color:var(--red);margin-top:8px;display:none}
+
+/* DASHBOARD */
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.dash-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700}
+.dash-actions{display:flex;gap:8px}
+.dash-action{padding:7px 14px;border:1px solid var(--border);border-radius:99px;background:transparent;font-size:12px;cursor:pointer;font-family:'Instrument Sans',sans-serif;color:var(--ink3);transition:all .15s}
+.dash-action:hover{color:var(--ink);border-color:var(--border2)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.mcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.1rem}
+.mval{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--ink)}
+.mlbl{font-size:11px;color:var(--ink3);margin-top:3px}
+
+.dtabs{display:flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--bg2);margin-bottom:1.5rem}
+.dtab{flex:1;padding:9px 4px;text-align:center;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;border:none;background:transparent;font-family:'Instrument Sans',sans-serif;transition:all .15s}
+.dtab.active{background:var(--white);color:var(--ink)}
+.dtab-view{display:none}.dtab-view.active{display:block}
+
+/* HEATMAP */
+.hm-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--white);margin-bottom:1rem}
+table.hm{width:100%;border-collapse:collapse;font-size:12px}
+table.hm th{padding:8px 10px;text-align:left;font-weight:600;color:var(--ink3);font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg2);white-space:nowrap}
+table.hm td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.hm tr:last-child td{border-bottom:none}
+.hcell{text-align:center;width:52px}
+.hpip{width:34px;height:26px;border-radius:5px;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:'Syne',sans-serif}
+.h0{background:var(--bg2);color:var(--ink3)}
+.h1{background:#E1F5EE;color:#085041}
+.h2{background:#9FE1CB;color:#04342C}
+.h3{background:#1D9E75;color:#fff}
+.h4{background:#0F6E56;color:#fff}
+.hm-skill{font-size:12px;color:var(--ink2);min-width:160px;max-width:200px}
+.past-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber3);margin-left:4px;vertical-align:middle}
+.hm-legend{display:flex;gap:16px;padding:.75rem 1rem;border-top:1px solid var(--border);font-size:11px;color:var(--ink3);align-items:center;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:5px}
+
+/* PROFILES */
+.pcards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.2rem}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pav{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--white);font-family:'Syne',sans-serif;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pname{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.prow{display:flex;gap:8px;margin-bottom:6px}
+.pk{font-size:11px;color:var(--ink3);min-width:60px;padding-top:1px;flex-shrink:0}
+.pv{font-size:12px;color:var(--ink2);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.chip{padding:2px 8px;border-radius:5px;font-size:11px;font-weight:500;border:1px solid transparent}
+.chip.l1{background:#E1F5EE;color:#085041;border-color:#9FE1CB}
+.chip.l2{background:#9FE1CB;color:#04342C;border-color:#5DCAA5}
+.chip.l3{background:#1D9E75;color:#fff;border-color:#0F6E56}
+.chip.l4{background:#0F6E56;color:#fff;border-color:#085041}
+.chip.past{opacity:.55;font-style:italic}
+.challenge-val{color:var(--amber);font-size:12px;line-height:1.5}
+
+/* COLLAB */
+.csection{margin-bottom:1.5rem}
+.csection-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--green2);margin-bottom:.75rem;font-family:'Syne',sans-serif}
+.ccards{display:flex;flex-wrap:wrap;gap:8px}
+.ccrd{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:.85rem 1rem}
+.ccn{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:3px}
+.cct{font-size:12px;color:var(--ink3);line-height:1.5;max-width:220px}
+.empty-msg{font-size:12px;color:var(--ink3);font-style:italic}
+
+/* AI */
+.ai-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem}
+.ai-head{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.ai-label{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.ai-badge{padding:3px 10px;background:var(--ink);color:var(--white);border-radius:99px;font-size:10px;font-weight:600;font-family:'Syne',sans-serif;letter-spacing:.04em}
+.ai-note{font-size:13px;color:var(--ink3);margin-bottom:1.2rem;line-height:1.6}
+.ai-pre{font-size:13px;color:var(--ink2);line-height:1.8;white-space:pre-wrap;margin-bottom:1.2rem}
+.ai-run-btn{padding:10px 22px;background:var(--ink);color:var(--white);border:none;border-radius:var(--r-md);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s}
+.ai-run-btn:hover{opacity:.8}
+.ai-run-btn:disabled{opacity:.35;cursor:default}
+.ai-spinner{font-size:13px;color:var(--ink3);font-style:italic;padding:.5rem 0}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="site-header">
+    <div class="brand">
+      <span class="brand-name">TeamLens</span>
+      <span class="brand-by">by</span>
+      <span class="brand-ci">Circular Industry</span>
+    </div>
+    <span class="mgr-link" onclick="showView('view-login')">Manager view →</span>
+  </div>
+
+  <!-- PICK -->
+  <div class="view active" id="view-pick">
+    <div class="pick-intro">
+      <h1>Who are you?</h1>
+      <p>Select your name, add your skills and fill in a few questions. It takes about 3 minutes and helps the whole team understand where we shine — and where we can grow together.</p>
+    </div>
+    <div class="pick-grid" id="pick-grid"></div>
+  </div>
+
+  <!-- FORM -->
+  <div class="view" id="view-form">
+    <div class="form-top">
+      <div class="form-av" id="form-av"></div>
+      <div>
+        <div class="form-title" id="form-name"></div>
+        <div class="form-hint">TeamLens · Circular Industry</div>
+      </div>
+      <button class="back-btn" onclick="goBack()">← Back</button>
+    </div>
+
+    <div id="form-status" class="status-msg"></div>
+
+    <div class="fsection">
+      <div class="fsection-head">
+        <span>Skills &amp; expertise</span>
+        <span class="fsection-hint">Rate 1–4 · mark Current or Past experience</span>
+      </div>
+      <div id="skills-list"></div>
+      <div class="add-row">
+        <input class="add-input" id="new-skill" placeholder="Add a skill, tool or topic…" onkeydown="if(event.key==='Enter')addSkill()">
+        <button class="add-btn" onclick="addSkill()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="fsection">
+      <div class="fsection-head">Interests &amp; growth</div>
+      <div class="field">
+        <label class="flabel">Topics you're most interested in <span>— what excites you most in this space</span></label>
+        <textarea class="ftext" id="f-interests" placeholder="e.g. Battery circularity, industrial symbiosis, CBMs, bioeconomy…"></textarea>
+      </div>
+      <div class="field">
+        <label class="flabel">What you want to learn or develop</label>
+        <textarea class="ftext" id="f-learn" placeholder="e.g. LCA modelling, stakeholder facilitation, DPP frameworks…"></textarea>
+      </div>
+      <div class="field">
+        <label class="flabel">Where you can mentor or lead</label>
+        <textarea class="ftext" id="f-mentor" placeholder="e.g. I can lead on policymaking, happy to mentor on CRM approaches…"></textarea>
+      </div>
+      <div class="field">
+        <label class="flabel">Biggest challenge right now <span>— optional</span></label>
+        <textarea class="ftext" id="f-challenge" placeholder="e.g. Finding time to go deep on new topics, unclear priorities…"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="submit-btn" id="submit-btn" onclick="submitForm()">Save my profile</button>
+    </div>
+  </div>
+
+  <!-- THANKS -->
+  <div class="view" id="view-thanks">
+    <div class="thanks-wrap">
+      <div class="thanks-check">✓</div>
+      <div class="thanks-title">Profile saved</div>
+      <div class="thanks-sub">Your answers are now with the team lead. Thanks for taking the time — this helps the whole team work better together.</div>
+      <button class="thanks-back" onclick="goBack()">← Back to home</button>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="view" id="view-login">
+    <button class="back-btn" style="margin-bottom:1.5rem" onclick="showView('view-pick')">← Back</button>
+    <div class="login-outer">
+      <div class="login-card">
+        <div class="login-eyebrow">TeamLens</div>
+        <div class="login-title">Manager view</div>
+        <div class="login-sub">The full skill matrix, heatmap and AI-generated insights are only visible to you.</div>
+        <input class="login-input" type="password" id="mgr-pw" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()">
+        <button class="login-btn" onclick="checkPw()">Access dashboard</button>
+        <div class="login-err" id="login-err">Incorrect password — try again.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view" id="view-dashboard">
+    <div class="dash-header">
+      <div class="dash-title">Team dashboard</div>
+      <div class="dash-actions">
+        <button class="dash-action" onclick="loadDashboard()">↻ Refresh</button>
+        <button class="dash-action" onclick="showView('view-pick')">← Exit</button>
+      </div>
+    </div>
+    <div class="metrics" id="dash-metrics"></div>
+    <div class="dtabs">
+      <button class="dtab active" onclick="switchTab(0)">Skill heatmap</button>
+      <button class="dtab" onclick="switchTab(1)">Profiles</button>
+      <button class="dtab" onclick="switchTab(2)">Collaboration</button>
+      <button class="dtab" onclick="switchTab(3)">AI insights</button>
+    </div>
+    <div class="dtab-view active" id="dt-0">
+      <div class="hm-scroll">
+        <table class="hm" id="hm-table"></table>
+        <div class="hm-legend">
+          <span style="font-weight:500;color:var(--ink2)">Level:</span>
+          <span class="leg-item"><span class="hpip h1" style="width:24px;height:18px;font-size:10px;display:inline-flex">1</span> Aware</span>
+          <span class="leg-item"><span class="hpip h2" style="width:24px;height:18px;font-size:10px;display:inline-flex">2</span> Familiar</span>
+          <span class="leg-item"><span class="hpip h3" style="width:24px;height:18px;font-size:10px;display:inline-flex">3</span> Proficient</span>
+          <span class="leg-item"><span class="hpip h4" style="width:24px;height:18px;font-size:10px;display:inline-flex">4</span> Expert</span>
+          <span style="margin-left:8px;font-weight:500;color:var(--ink2)">Experience:</span>
+          <span class="leg-item"><span class="past-dot"></span> Past</span>
+        </div>
+      </div>
+    </div>
+    <div class="dtab-view" id="dt-1">
+      <div class="pcards" id="dash-pcards"></div>
+    </div>
+    <div class="dtab-view" id="dt-2">
+      <div id="dash-collab"></div>
+    </div>
+    <div class="dtab-view" id="dt-3">
+      <div class="ai-card">
+        <div class="ai-head">
+          <div class="ai-label">Actionable team insights</div>
+          <div class="ai-badge">AI</div>
+        </div>
+        <div id="ai-area">
+          <div class="ai-note">Generates a structured analysis based on your team's actual data: skill strengths, gaps, collaboration matches, mentoring opportunities, learning priorities and immediate actions for you as manager.</div>
+          <button class="ai-run-btn" id="ai-btn" onclick="generateInsights()">Generate insights</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const MEMBERS=['MBU','AMO','MKU','MI','JRL','MPA'];
+const MANAGER_PW='circularindustry';
+const LEVELS=['','Aware','Familiar','Proficient','Expert'];
+
+let allData={};
+let cur=null;
+let curSkills=[];
+let curLevels={};
+let curExp={};
+
+// STORAGE
+async function sGet(k){try{const r=await window.storage.get('tl:'+k,true);return r?JSON.parse(r.value):null;}catch(e){return null;}}
+async function sSet(k,v){try{return await window.storage.set('tl:'+k,JSON.stringify(v),true);}catch(e){return null;}}
+async function sList(){try{const r=await window.storage.list('tl:m:',true);return r?r.keys:[];}catch(e){return[];}}
+
+async function loadAll(){
+  const keys=await sList();
+  for(const k of keys){
+    const m=k.replace('tl:m:','');
+    if(MEMBERS.includes(m)){const d=await sGet('m:'+m);if(d)allData[m]=d;}
+  }
+}
+
+// VIEWS
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goBack(){loadAll().then(()=>{renderPickGrid();showView('view-pick');});}
+
+// PICK
+function renderPickGrid(){
+  document.getElementById('pick-grid').innerHTML=MEMBERS.map(m=>`
+    <button class="pick-btn ${allData[m]?'done':''}" onclick="startForm('${m}')">
+      <div class="pb-name">${m}</div>
+      <div class="pb-status">${allData[m]?'Saved — edit anytime':'Fill in your profile'}</div>
+    </button>`).join('');
+}
+
+// FORM
+function startForm(m){
+  cur=m;
+  const s=allData[m]||{};
+  curSkills=[...(s.skillOrder||[])];
+  curLevels={...(s.levels||{})};
+  curExp={...(s.exp||{})};
+  document.getElementById('form-av').textContent=m.slice(0,2);
+  document.getElementById('form-name').textContent=m;
+  document.getElementById('f-interests').value=s.interests||'';
+  document.getElementById('f-learn').value=s.learn||'';
+  document.getElementById('f-mentor').value=s.mentor||'';
+  document.getElementById('f-challenge').value=s.challenge||'';
+  document.getElementById('form-status').className='status-msg';
+  renderSkills();
+  showView('view-form');
+}
+
+function renderSkills(){
+  const el=document.getElementById('skills-list');
+  if(!curSkills.length){el.innerHTML='<div class="no-skills">No skills added yet — use the field below to add yours.</div>';return;}
+  el.innerHTML=curSkills.map((s,i)=>{
+    const lv=curLevels[s]||0;
+    const ex=curExp[s]||'current';
+    const sk=s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    return `<div class="skill-row">
+      <span class="sname">${s}</span>
+      <div class="level-dots">${[1,2,3,4].map(l=>`<button class="ldot l${l}${lv===l?' on':''}" onclick="setLv('${sk}',${l})" title="${LEVELS[l]}">${l}</button>`).join('')}</div>
+      <div class="exp-toggle">
+        <button class="exp-btn ${ex==='current'?'on-cur':''}" onclick="setExp('${sk}','current')">Current</button>
+        <button class="exp-btn ${ex==='past'?'on-past':''}" onclick="setExp('${sk}','past')">Past</button>
+      </div>
+      <button class="del-btn" onclick="delSkill(${i})" title="Remove">×</button>
+    </div>`;
+  }).join('');
+}
+
+function setLv(s,l){curLevels[s]=curLevels[s]===l?0:l;renderSkills();}
+function setExp(s,v){curExp[s]=v;renderSkills();}
+function delSkill(i){const s=curSkills.splice(i,1)[0];delete curLevels[s];delete curExp[s];renderSkills();}
+function addSkill(){
+  const inp=document.getElementById('new-skill');
+  const v=inp.value.trim();if(!v)return;
+  if(!curSkills.includes(v)){curSkills.push(v);curExp[v]='current';}
+  inp.value='';renderSkills();
+}
+
+async function submitForm(){
+  const btn=document.getElementById('submit-btn');
+  const msg=document.getElementById('form-status');
+  btn.disabled=true;msg.textContent='Saving…';msg.className='status-msg loading';
+  const payload={
+    skillOrder:curSkills,levels:curLevels,exp:curExp,
+    interests:document.getElementById('f-interests').value,
+    learn:document.getElementById('f-learn').value,
+    mentor:document.getElementById('f-mentor').value,
+    challenge:document.getElementById('f-challenge').value,
+    savedAt:new Date().toISOString()
+  };
+  const ok=await sSet('m:'+cur,payload);
+  if(ok){allData[cur]=payload;showView('view-thanks');}
+  else{msg.textContent='Error saving — please try again.';msg.className='status-msg err';}
+  btn.disabled=false;
+}
+
+// MANAGER
+function checkPw(){
+  const pw=document.getElementById('mgr-pw').value;
+  if(pw===MANAGER_PW){document.getElementById('login-err').style.display='none';loadDashboard().then(()=>showView('view-dashboard'));}
+  else{document.getElementById('login-err').style.display='block';}
+}
+function switchTab(i){
+  document.querySelectorAll('.dtab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.dtab-view').forEach((v,j)=>v.classList.toggle('active',i===j));
+}
+async function loadDashboard(){
+  await loadAll();
+  renderMetrics();renderHeatmap();renderProfiles();renderCollab();
+}
+
+function renderMetrics(){
+  const f=MEMBERS.filter(m=>allData[m]);
+  const lvls=f.flatMap(m=>Object.values(allData[m].levels||{})).filter(Boolean);
+  const avg=lvls.length?Math.round(lvls.reduce((a,b)=>a+b,0)/lvls.length):0;
+  const mentors=f.filter(m=>allData[m].mentor&&allData[m].mentor.trim()).length;
+  const challenged=f.filter(m=>allData[m].challenge&&allData[m].challenge.trim()).length;
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="mcard"><div class="mval">${f.length}/${MEMBERS.length}</div><div class="mlbl">Profiles filled</div></div>
+    <div class="mcard"><div class="mval">${avg?LEVELS[avg]:'—'}</div><div class="mlbl">Avg. skill level</div></div>
+    <div class="mcard"><div class="mval">${mentors}</div><div class="mlbl">Can mentor</div></div>
+    <div class="mcard"><div class="mval">${challenged}</div><div class="mlbl">Flagged challenges</div></div>`;
+}
+
+function renderHeatmap(){
+  const f=MEMBERS.filter(m=>allData[m]);
+  if(!f.length){document.getElementById('hm-table').innerHTML='<tr><td style="padding:2rem;color:var(--ink3);font-size:13px">No profiles yet.</td></tr>';return;}
+  const allSkills=[...new Set(f.flatMap(m=>allData[m].skillOrder||[]))];
+  let html=`<thead><tr><th>Skill</th>${f.map(m=>`<th class="hcell">${m}</th>`).join('')}<th class="hcell">Avg</th></tr></thead><tbody>`;
+  allSkills.forEach(s=>{
+    const vals=f.map(m=>{const d=allData[m];return{lv:(d.levels||{})[s]||0,ex:(d.exp||{})[s]||'current'};});
+    const filled=vals.filter(v=>v.lv>0);
+    const avg=filled.length?Math.round(filled.reduce((a,v)=>a+v.lv,0)/filled.length):0;
+    html+=`<tr><td class="hm-skill">${s}</td>`;
+    vals.forEach(v=>{html+=`<td class="hcell"><div class="hpip h${v.lv}">${v.lv||'—'}</div>${v.lv>0&&v.ex==='past'?`<span class="past-dot"></span>`:''}</td>`;});
+    html+=`<td class="hcell"><div class="hpip h${avg}">${avg||'—'}</div></td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('hm-table').innerHTML=html;
+}
+
+function renderProfiles(){
+  const f=MEMBERS.filter(m=>allData[m]);
+  document.getElementById('dash-pcards').innerHTML=f.map(m=>{
+    const d=allData[m];
+    const top=Object.entries(d.levels||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+    return `<div class="pcard">
+      <div class="ph"><div class="pav">${m.slice(0,2)}</div><div><div class="pname">${m}</div></div></div>
+      ${d.interests?`<div class="prow"><span class="pk">Interests</span><span class="pv">${d.interests}</span></div>`:''}
+      ${top.length?`<div class="prow"><span class="pk">Skills</span><div class="chips">${top.map(([s,l])=>`<span class="chip l${l}${(d.exp||{})[s]==='past'?' past':''}">${s}${(d.exp||{})[s]==='past'?' †':''}</span>`).join('')}</div></div>`:''}
+      ${d.learn?`<div class="prow"><span class="pk">Wants to learn</span><span class="pv">${d.learn}</span></div>`:''}
+      ${d.mentor?`<div class="prow"><span class="pk">Can mentor</span><span class="pv">${d.mentor}</span></div>`:''}
+      ${d.challenge?`<div class="prow"><span class="pk">Challenge</span><div class="challenge-val">${d.challenge}</div></div>`:''}
+    </div>`;
+  }).join('')||'<div style="color:var(--ink3);font-size:13px;padding:1rem">No profiles yet.</div>';
+}
+
+function renderCollab(){
+  const f=MEMBERS.filter(m=>allData[m]);
+  const sec=(lbl,items,getText)=>`<div class="csection">
+    <div class="csection-lbl">${lbl}</div>
+    <div class="ccards">${items.length
+      ?items.map(m=>`<div class="ccrd"><div class="ccn">${m}</div><div class="cct">${getText(m)}</div></div>`).join('')
+      :'<div class="empty-msg">None yet</div>'}</div></div>`;
+  document.getElementById('dash-collab').innerHTML=
+    sec('Can mentor or lead',f.filter(m=>allData[m].mentor&&allData[m].mentor.trim()),m=>allData[m].mentor)
+    +sec('Want to learn',f.filter(m=>allData[m].learn&&allData[m].learn.trim()),m=>allData[m].learn)
+    +sec('Flagged challenges',f.filter(m=>allData[m].challenge&&allData[m].challenge.trim()),m=>allData[m].challenge);
+}
+
+// AI
+async function generateInsights(){
+  const btn=document.getElementById('ai-btn');
+  const area=document.getElementById('ai-area');
+  const f=MEMBERS.filter(m=>allData[m]);
+  if(!f.length){area.innerHTML='<div class="ai-note">No profiles filled yet.</div>';return;}
+  btn.disabled=true;
+  area.innerHTML='<div class="ai-spinner">Analysing team data…</div>';
+
+  const summary=f.map(m=>{
+    const d=allData[m];
+    const skills=Object.entries(d.levels||{}).filter(([,v])=>v>0)
+      .sort((a,b)=>b[1]-a[1])
+      .map(([s,l])=>`${s} (${LEVELS[l]}, ${(d.exp||{})[s]==='past'?'past experience':'current'})`).join(', ');
+    return `${m}:
+  Skills: ${skills||'none listed'}
+  Interests: ${d.interests||'—'}
+  Wants to learn: ${d.learn||'—'}
+  Can mentor on: ${d.mentor||'—'}
+  Biggest challenge: ${d.challenge||'—'}`;
+  }).join('\n\n');
+
+  const prompt=`You are an organisational development advisor for a circular economy and sustainability consultancy called Circular Industry. Analyse this team skills matrix — called TeamLens — and produce actionable insights for the manager.
+
+Team profiles:
+${summary}
+
+Note: skills marked "past experience" mean the person has done it before but is not actively using it now.
+
+Write a structured analysis with exactly these six sections. Use member names. Be specific — avoid generic advice.
+
+SKILL STRENGTHS
+What the team collectively does well. Where combined expertise creates a real advantage.
+
+SKILL GAPS
+Missing or underdeveloped skills relative to a circular economy team's needs. Flag single points of failure (only one person holds a key skill). Note any past-experience skills that could be reactivated.
+
+COLLABORATION MATCHES
+Specific pairings or small groups who should work together, and the concrete reason why. Format: "X and Y should collaborate on Z because…"
+
+MENTORING OPPORTUNITIES
+Who can teach what to whom. Use names. Factor in what people want to learn and what others can offer.
+
+LEARNING PRIORITIES
+Top 3 skills the team should invest in developing collectively, ranked by impact on their circular economy work.
+
+IMMEDIATE ACTIONS
+3 concrete things the manager can do in the next 30 days. Be specific, reference names and skills where relevant.
+
+Format: section header in caps, then bullet points. Keep each bullet to 1–2 sentences.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const text=data.content?.map(c=>c.text||'').join('')||'No response received.';
+    area.innerHTML=`<div class="ai-pre">${text}</div><button class="ai-run-btn" onclick="generateInsights()">Regenerate</button>`;
+  }catch(e){
+    area.innerHTML=`<div class="ai-note" style="color:var(--red)">Error: ${e.message}</div><button class="ai-run-btn" onclick="generateInsights()" style="margin-top:10px">Try again</button>`;
+  }
+}
+
+(async()=>{await loadAll();renderPickGrid();})();
+</script>
+</body>
+</html>
